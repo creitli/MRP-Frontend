@@ -3,9 +3,9 @@ export interface MediaEntry {
     id: number;
     creatorId: number;
     title: string;
-    description: string;
+    description: string | null;
     mediaType: "movie" | "series" | "game";
-    releaseYear: number;
+    releaseYear: number | null;
     ageRestriction: number;
     genres: string[];
 }

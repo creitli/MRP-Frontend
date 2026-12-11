@@ -13,6 +13,6 @@ export const StateManager = {
         localStorage.removeItem(TOKEN);
     },
     isLoggedin():boolean{
-        return (localStorage.getItem(TOKEN)== null);
+        return (localStorage.getItem(TOKEN) !== null);
     }   
 }
