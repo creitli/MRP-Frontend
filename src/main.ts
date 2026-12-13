@@ -1,13 +1,38 @@
-import { getAllMedia, loginUser } from "./API/APIService.js";
-import {StateManager} from "./state/StateManager.js";
+import { StateManager } from "./state/StateManager.js";
+import { renderLogin } from "./views/LoginView.js";
+import { renderWelcome } from "./views/WelcomeView.js";
+import { renderRegister } from "./views/RegisterView.js";
+import { renderMedia } from "./views/MediaListView.js";
 
-let newTitle = document.createElement("h1");
-newTitle.innerText = "Welcome to the Front End";
-document.getElementById("app")?.appendChild(newTitle);
-console.log(StateManager.getToken());
-console.log(StateManager.isLoggedin());
-await loginUser("user1", "pass123");
-console.log(StateManager.getToken());
-console.log(StateManager.isLoggedin());
+const app: HTMLElement = document.getElementById("app")!;
+const publicRoutes = ["#login", "#register", "#welcome"];
 
-console.log(await getAllMedia() );
+function router(): void{
+    //hash ist entweder gesetzte hash value oder #media zum Start
+    const hash: string = location.hash || "#/media";
+    //Zugangsschutz - user ist NICHT eingeloggt und hash ist nicht unter den public values
+    //user wird zum welcome Seite geleitet
+    if(!StateManager.isLoggedin() && !publicRoutes.includes(hash)){
+        location.hash = "#/welcome";
+        return;
+    }
+    //user ist eingeloggt --> wird zum mediaView weitergeleitet
+    if(StateManager.isLoggedin() && publicRoutes.includes(hash)){
+        location.hash = "#/media";
+        return;
+    }
+    //Application container leer machen
+    app?.replaceChildren();
+    //mit korrektem view Befüllen
+    switch(hash){
+        case "#/welcome": renderWelcome(app); break;
+        case "#/login": renderLogin(app); break;
+        case "#/register": renderRegister(app); break;
+        case "#/media": renderMedia(app); break;
+    }
+
+}
+
+router();
+
+

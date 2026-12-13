@@ -1,5 +1,5 @@
 import { StateManager } from "../state/StateManager.js";
-import type { LoginResponse, MediaEntry } from "../types.js";
+import type { LoginResponse, MediaEntry, MediaInput } from "../types.js";
 
 const BASE_URL = "http://localhost:8080/api"
 
@@ -84,7 +84,7 @@ export async function loginUser(userName: string, password: string):Promise<void
 export function logoutUser(): void{
     if (StateManager.isLoggedin()) StateManager.deleteToken();
 }
-export async function createMediaEntry(newEntry: MediaEntry): Promise<MediaEntry>{
+export async function createMediaEntry(newEntry: MediaInput): Promise<MediaEntry>{
     const path: string = "/media";
     const method : string = "POST";
     const body = newEntry;
@@ -100,7 +100,21 @@ export async function getMediaById(id: number): Promise<MediaEntry>{
 export async function getAllMedia(): Promise<MediaEntry[]>{
     const path: string = "/media";
     const method : string = "GET";
-    const entries :MediaEntry[] = await sendRequest<MediaEntry[]>(method, path);
-    return entries;
+    //{media: MediaEntry[]} => Ein Objekt mit Eigenschaft: "media", die ein array von MediaEntry ist
+    const result = await sendRequest<{media: MediaEntry[]}>(method, path);
+    return result.media ;
 }
 
+export async function updateMediaEntry(newEntry: MediaInput, id: number): Promise<MediaEntry>{
+    const path: string = `/media/${id}`;
+    const method : string = "PUT";
+    const body = newEntry;
+    const updatedEntry :MediaEntry = await sendRequest<MediaEntry>(method, path, body);
+    return updatedEntry;
+}
+export async function deleteMediaEntry(id: number): Promise<void>{
+    const path: string = `/media/${id}`;
+    const method : string = "DELETE";
+    //backend liefert nur 204 beim löschen zurück
+    await sendRequest<void>(method, path);
+}
