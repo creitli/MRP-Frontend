@@ -1,11 +1,23 @@
+import { APIError, registerUser } from "../API/APIService.js";
+
 export function renderRegister(destinationElement: HTMLElement): void{
     
     let regForm = document.createElement("form");
     regForm.addEventListener("submit", async(event)=>{
         event.preventDefault();
         let formData = new FormData(regForm);
-        if (formData.get("userName") !== null && formData.get("password") !== null)
-            console.log("here we try to register a user");
+        try{
+            await registerUser(nameInput.value, passwordInput.value);
+        }
+        catch(err){
+            if(err instanceof APIError){
+                let errorMessage = document.createElement("p");
+                errorMessage.innerHTML = err.message;
+                destinationElement.appendChild(errorMessage);
+            }
+
+        }
+            
             //registerUser(formData.get("userName") , formData.get("password"));
     });
     //create Elements of the form
