@@ -11,9 +11,9 @@ export function renderRegister(destinationElement: HTMLElement): void{
         }
         catch(err){
             if(err instanceof APIError){
-                let errorMessage = document.createElement("p");
+                
                 errorMessage.innerHTML = err.message;
-                destinationElement.appendChild(errorMessage);
+                errorMessage.classList.remove("d-none");
             }
 
         }
@@ -48,4 +48,8 @@ export function renderRegister(destinationElement: HTMLElement): void{
     regForm.appendChild(submitButton);
 
     destinationElement.appendChild(regForm);
+
+    let errorMessage = document.createElement("p");
+    errorMessage.classList.add("d-none");
+    destinationElement.appendChild(errorMessage);
 }

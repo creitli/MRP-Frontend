@@ -1,6 +1,7 @@
 import { APIError, loginUser } from "../API/APIService.js";
 
 export function renderLogin(destinationElement: HTMLElement):void{
+    
     //create LoginForm
     let loginForm = document.createElement("form");
     loginForm.addEventListener("submit", async(event)=>{
@@ -11,9 +12,9 @@ export function renderLogin(destinationElement: HTMLElement):void{
         }
         catch(err){
             if(err instanceof APIError){
-                let errorMessage = document.createElement("p");
+                
                 errorMessage.innerHTML = err.message;
-                destinationElement.appendChild(errorMessage);
+                errorMessage.classList.toggle("d-none");
             }
 
         }
@@ -48,6 +49,10 @@ export function renderLogin(destinationElement: HTMLElement):void{
     submitButton.setAttribute("name", "submit");
     submitButton.setAttribute("id", "submit");
     loginForm.appendChild(submitButton);
-
+    //append loginForm
     destinationElement.appendChild(loginForm);
+    //append errorMessage - make it hidden
+    let errorMessage = document.createElement("p");
+    errorMessage.classList.add("d-none");
+    destinationElement.appendChild(errorMessage);
 }
