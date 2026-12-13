@@ -1,4 +1,4 @@
-import { StateManager } from "../state/StateManager";
+import { StateManager } from "../state/StateManager.js";
 
 export function renderMedia(destinationElement: HTMLElement):void{
     let tempInfo = document.createElement("p");
@@ -8,8 +8,11 @@ export function renderMedia(destinationElement: HTMLElement):void{
     logoutButton.setAttribute("type", "button");
     logoutButton.classList.add("btn");
     logoutButton.classList.add("btn-danger");
+    logoutButton.innerHTML = "Logout";
     logoutButton.addEventListener("click", ()=>{
         StateManager.deleteToken();
+        location.hash = "";
+
     })
     destinationElement.appendChild(logoutButton);
 

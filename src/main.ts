@@ -5,7 +5,8 @@ import { renderRegister } from "./views/RegisterView.js";
 import { renderMedia } from "./views/MediaListView.js";
 
 const app: HTMLElement = document.getElementById("app")!;
-const publicRoutes = ["#login", "#register", "#welcome"];
+const publicRoutes = ["#/login", "#/register", "#/welcome"];
+window.addEventListener("hashchange", router);
 
 function router(): void{
     //hash ist entweder gesetzte hash value oder #media zum Start
@@ -22,13 +23,14 @@ function router(): void{
         return;
     }
     //Application container leer machen
-    app?.replaceChildren();
+    app.replaceChildren();
     //mit korrektem view Befüllen
     switch(hash){
         case "#/welcome": renderWelcome(app); break;
         case "#/login": renderLogin(app); break;
         case "#/register": renderRegister(app); break;
         case "#/media": renderMedia(app); break;
+        default: app.innerHTML = "something went wrong";
     }
 
 }
