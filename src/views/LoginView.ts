@@ -14,7 +14,7 @@ export function renderLogin(destinationElement: HTMLElement):void{
             if(err instanceof APIError){
                 
                 errorMessage.innerHTML = err.message;
-                errorMessage.classList.toggle("d-none");
+                errorMessage.classList.remove("d-none");
             }
 
         }
