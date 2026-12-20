@@ -13,16 +13,13 @@ export function renderLogin(destinationElement: HTMLElement):void{
         catch(err){
             if(err instanceof APIError){
                 
-                errorMessage.innerHTML = err.message;
+                errorMessage.textContent = err.message;
                 errorMessage.classList.remove("d-none");
             }
 
         }
-        let formData = new FormData(loginForm);
-        if (formData.get("userName") !== null && formData.get("password") !== null)
-            console.log("here we try to log in a user");
-            //loginUser(formData.get("userName") , formData.get("password"));
     });
+
     //create Elements of the fom
     let nameInputLabel = document.createElement("label");
     nameInputLabel.setAttribute("for", "userName");
@@ -53,6 +50,6 @@ export function renderLogin(destinationElement: HTMLElement):void{
     destinationElement.appendChild(loginForm);
     //append errorMessage - make it hidden
     let errorMessage = document.createElement("p");
-    errorMessage.classList.add("d-none");
+    errorMessage.classList.add("d-none", "alert", "alert-danger");
     destinationElement.appendChild(errorMessage);
 }
