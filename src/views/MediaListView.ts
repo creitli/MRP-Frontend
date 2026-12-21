@@ -2,57 +2,65 @@ import { APIError, getAllMedia } from "../API/APIService.js";
 import { StateManager } from "../state/StateManager.js";
 import type { MediaEntry } from "../types.js";
 
-export async function renderMedia(destinationElement: HTMLElement):Promise<void>{
-    //Menüleiste bauen
-    let utilityRow = document.createElement("div");
-    utilityRow.classList.add("row", "g-2","mb-3");
+interface Filters{
+    search: HTMLInputElement;
+    type: HTMLSelectElement;
+    sort: HTMLSelectElement;
+}
 
-    let searchBar = document.createElement("div");
-    searchBar.classList.add("col-12", "col-md-6");
-    //soll da ein form kommen???
-    utilityRow.appendChild(searchBar);
-    let typeFilter = document.createElement("div");
-    typeFilter.classList.add("col-6", "col-md-3");
-    
-
-
-
-    destinationElement.appendChild(utilityRow);
-
-    //aktuelle Liste der Einträge holen
-    let EntriesArray: MediaEntry[] = [];
-    try{
-        EntriesArray = await getAllMedia();
+//Hilfsfunktion zum addieren von Optionen in <select>
+function addOptions(select: HTMLSelectElement, options: [string, string][]): void {
+    for (const [value, label] of options) {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = label;
+        select.appendChild(option);
     }
-    catch(err){
-        if(err instanceof APIError){
-            alert(err.message);
-            return;
-    
-        }
-            }
+}
 
-    //grid erstellen für die Cards
-    let grid = document.createElement("div");
+export async function renderMedia(destinationElement: HTMLElement):Promise<void>{
+    //create the filters
+    const filters = createUtilities(destinationElement, applyFilters);
+    //create the grid
+    const grid = document.createElement("div");
     grid.classList.add("row","row-cols-1", "row-cols-md-2", "row-cols-lg-3", "g-3");
     grid.setAttribute("id", "entriesGrid");
     destinationElement.appendChild(grid);
-
-    //logout button - kommt zur utilities
-    let logoutButton = document.createElement("button");
-    logoutButton.setAttribute("type", "button");
-    logoutButton.classList.add("btn");
-    logoutButton.classList.add("btn-danger");
-    logoutButton.innerHTML = "Logout";
-    logoutButton.addEventListener("click", ()=>{
-        StateManager.deleteToken();
-        location.hash = "";
-
-    })
-    destinationElement.appendChild(logoutButton);
     
+    //get all the entries
+    let EntriesArray: MediaEntry[] = [];
+    try{
+        EntriesArray = await getAllMedia();
+    }catch(err){
+        if(err instanceof APIError){
+            alert(err.message);
+            return;
+        }
+    }
+    
+    function applyFilters(): void{
+        const text = filters.search.value.trim().toLowerCase();
+        const type = filters.type.value;
+        
+        const result = EntriesArray.filter(e => e.title.toLowerCase().includes(text))
+                                   .filter(e => type === "" || e.mediaType === type);
+        switch (filters.sort.value) {
+            case "title": result.sort((a, b) => a.title.localeCompare(b.title)); break;
+            case "yearDesc": result.sort((a,b) => (b.releaseYear ?? 0 ) - (a.releaseYear ?? 0)); break;
+            case "yearAsc": result.sort((a,b) => (a.releaseYear ?? 0 ) - (b.releaseYear ?? 0)); break;
+        }
+        if(result.length === 0) {
+            const emptyElement = document.createElement("p");
+            emptyElement.classList.add("text-muted");
+            emptyElement.textContent ="Keine Einträge gefunden";
+            grid.replaceChildren(emptyElement);
+        }else{
+            updateEntryList(result, grid);
+        }        
+    }
+        
     //auffrischen der Liste
-    updateEntryList(EntriesArray, grid);
+    applyFilters();
 
 }
 
@@ -156,4 +164,58 @@ function updateEntryList(entries: MediaEntry[], grid:HTMLElement):void{
         let newCard = createCard(entry);
         grid.appendChild(newCard);
     })
+}
+
+function createUtilities(destinationElement: HTMLElement, onChange: ()=> void): Filters{
+    //utility Funktionen kommen auf einem eigenen row
+    const utilityRow = document.createElement("div");
+    utilityRow.classList.add("row", "g-2", "mb-3");
+
+    //suche
+    const searchCol = document.createElement("div");
+    searchCol.classList.add("col-12", "col-md-5");
+    const search = document.createElement("input");
+    search.setAttribute("placeholder", "suchen");
+    search.setAttribute("type","search");
+    search.classList.add("form-control");
+    search.addEventListener("input", onChange);
+    searchCol.appendChild(search);
+
+    //Filtern nach Typ
+    const typeCol = document.createElement("div");
+    typeCol.classList.add("col-6", "col-md-3");
+    const type = document.createElement("select");
+    type.classList.add("form-select");
+    addOptions(type, [["", "Alle Typen"], ["movie", "Filme"], ["series", "Serien"],["game", "Spiele"]]);
+    type.addEventListener("change", onChange);
+    typeCol.appendChild(type);
+    
+    //Sortieren
+    const sortCol = document.createElement("div");
+    sortCol.classList.add("col-6", "col-md-3");
+    const sort = document.createElement("select");
+    sort.classList.add("form-select");
+    addOptions(sort, [["title", "Titel A-Z"],["yearDesc", "neueste Zuerst"], ["yearAsc", "älteste zuerst"]]);
+    sort.addEventListener("change", onChange);
+    sortCol.appendChild(sort);
+    
+    //logout
+    const logoutCol = document.createElement("div");
+    logoutCol.classList.add("col-12", "col-md-1");
+    const logoutButton = document.createElement("button");
+    logoutButton.setAttribute("type", "button");
+    logoutButton.classList.add("btn", "btn-outline-danger", "w-100");
+    logoutButton.textContent = "Logout";
+    logoutButton.addEventListener("click", ()=>{
+        StateManager.deleteToken();
+        location.hash = "";
+
+    })
+    logoutCol.appendChild(logoutButton);
+
+    //alles zusammenfügen
+    utilityRow.append(searchCol, typeCol, sortCol, logoutCol);
+    destinationElement.appendChild(utilityRow);
+    //die drei Filter-Werte werden zurückgegeben
+    return { search, type, sort};
 }
