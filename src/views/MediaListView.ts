@@ -148,7 +148,7 @@ function createCard(entry: MediaEntry, onDeleteFunc: (entry:MediaEntry) => void)
     updateButton.classList.add("btn", "btn-outline-primary", "btn-sm");
     updateButton.innerHTML = "Bearbeiten";
     updateButton.addEventListener("click", ()=>{
-        alert("update");
+        location.hash = `#/media/${entry.id}/edit`
     })
     cardFooter.appendChild(updateButton);
 
@@ -183,7 +183,7 @@ function createUtilities(destinationElement: HTMLElement, onChange: ()=> void): 
 
     //suche
     const searchCol = document.createElement("div");
-    searchCol.classList.add("col-12", "col-md-5");
+    searchCol.classList.add("col-12", "col-md-4");
     const search = document.createElement("input");
     search.setAttribute("placeholder", "suchen");
     search.setAttribute("type","search");
@@ -208,6 +208,16 @@ function createUtilities(destinationElement: HTMLElement, onChange: ()=> void): 
     addOptions(sort, [["title", "Titel A-Z"],["yearDesc", "neueste Zuerst"], ["yearAsc", "älteste zuerst"]]);
     sort.addEventListener("change", onChange);
     sortCol.appendChild(sort);
+
+    //neuer Eintrag erstellen
+    const createCol = document.createElement("div");
+    createCol.classList.add("col-12", "col-md-1");
+    const createButton = document.createElement("button");
+    createButton.textContent = "neuer Eintrag"
+    createButton.setAttribute("type", "button");
+    createButton.classList.add("btn", "btn-primary");
+    createButton.addEventListener("click", ()=> location.hash = "#/media/new")
+    createCol.appendChild(createButton);
     
     //logout
     const logoutCol = document.createElement("div");
@@ -219,12 +229,14 @@ function createUtilities(destinationElement: HTMLElement, onChange: ()=> void): 
     logoutButton.addEventListener("click", ()=>{
         StateManager.deleteToken();
         location.hash = "";
+    
 
-    })
+    });
     logoutCol.appendChild(logoutButton);
+    
 
     //alles zusammenfügen
-    utilityRow.append(searchCol, typeCol, sortCol, logoutCol);
+    utilityRow.append(searchCol, typeCol, sortCol,createCol, logoutCol);
     destinationElement.appendChild(utilityRow);
     //die drei Filter-Werte werden zurückgegeben
     return { search, type, sort};

@@ -5,7 +5,6 @@ export function renderRegister(destinationElement: HTMLElement): void{
     let regForm = document.createElement("form");
     regForm.addEventListener("submit", async(event)=>{
         event.preventDefault();
-        let formData = new FormData(regForm);
         try{
             await registerUser(nameInput.value, passwordInput.value);
         }
