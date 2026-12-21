@@ -183,7 +183,7 @@ function createUtilities(destinationElement: HTMLElement, onChange: ()=> void): 
 
     //suche
     const searchCol = document.createElement("div");
-    searchCol.classList.add("col-12", "col-md-4");
+    searchCol.classList.add("col-12", "col-lg-4");
     const search = document.createElement("input");
     search.setAttribute("placeholder", "suchen");
     search.setAttribute("type","search");
@@ -193,7 +193,7 @@ function createUtilities(destinationElement: HTMLElement, onChange: ()=> void): 
 
     //Filtern nach Typ
     const typeCol = document.createElement("div");
-    typeCol.classList.add("col-6", "col-md-3");
+    typeCol.classList.add("col-6", "col-lg-3");
     const type = document.createElement("select");
     type.classList.add("form-select");
     addOptions(type, [["", "Alle Typen"], ["movie", "Filme"], ["series", "Serien"],["game", "Spiele"]]);
@@ -202,29 +202,27 @@ function createUtilities(destinationElement: HTMLElement, onChange: ()=> void): 
     
     //Sortieren
     const sortCol = document.createElement("div");
-    sortCol.classList.add("col-6", "col-md-3");
+    sortCol.classList.add("col-6", "col-lg-3");
     const sort = document.createElement("select");
     sort.classList.add("form-select");
     addOptions(sort, [["title", "Titel A-Z"],["yearDesc", "neueste Zuerst"], ["yearAsc", "älteste zuerst"]]);
     sort.addEventListener("change", onChange);
     sortCol.appendChild(sort);
 
+
+    //buttons
+    const buttonCol = document.createElement("div");
+    buttonCol.classList.add("col-12", "col-lg-2", "d-flex");
     //neuer Eintrag erstellen
-    const createCol = document.createElement("div");
-    createCol.classList.add("col-12", "col-md-1");
     const createButton = document.createElement("button");
     createButton.textContent = "neuer Eintrag"
     createButton.setAttribute("type", "button");
-    createButton.classList.add("btn", "btn-primary");
-    createButton.addEventListener("click", ()=> location.hash = "#/media/new")
-    createCol.appendChild(createButton);
-    
+    createButton.classList.add("btn", "btn-primary", "w-50");
+    createButton.addEventListener("click", ()=> location.hash = "#/media/new");
     //logout
-    const logoutCol = document.createElement("div");
-    logoutCol.classList.add("col-12", "col-md-1");
     const logoutButton = document.createElement("button");
     logoutButton.setAttribute("type", "button");
-    logoutButton.classList.add("btn", "btn-outline-danger", "w-100");
+    logoutButton.classList.add("btn", "btn-outline-danger", "w-50");
     logoutButton.textContent = "Logout";
     logoutButton.addEventListener("click", ()=>{
         StateManager.deleteToken();
@@ -232,11 +230,10 @@ function createUtilities(destinationElement: HTMLElement, onChange: ()=> void): 
     
 
     });
-    logoutCol.appendChild(logoutButton);
-    
 
+    buttonCol.append(createButton, logoutButton);
+    utilityRow.append(searchCol, typeCol, sortCol,buttonCol);
     //alles zusammenfügen
-    utilityRow.append(searchCol, typeCol, sortCol,createCol, logoutCol);
     destinationElement.appendChild(utilityRow);
     //die drei Filter-Werte werden zurückgegeben
     return { search, type, sort};
