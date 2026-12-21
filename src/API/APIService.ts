@@ -79,6 +79,7 @@ export async function loginUser(userName: string, password: string):Promise<void
     //token aus dem Antowrt auslesen und setzen
     const token = await sendRequest<LoginResponse>(method, path, body);
     StateManager.setToken(token.token);
+    StateManager.setUserName(userName);
 }
 
 export function logoutUser(): void{

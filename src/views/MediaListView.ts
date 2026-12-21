@@ -1,6 +1,7 @@
 import { APIError, deleteMediaEntry, getAllMedia } from "../API/APIService.js";
 import { StateManager } from "../state/StateManager.js";
 import type { MediaEntry } from "../types.js";
+import { getFavorites, getRatingSummary, rateMedia, toggleFavorites } from "../API/MockService.js";
 
 //filters interface für exportieren der Html Elemente für applyFilter()
 interface Filters{
@@ -113,7 +114,6 @@ function createCard(entry: MediaEntry, onDeleteFunc: (entry:MediaEntry) => void)
     card.appendChild(cardBody);
     
     //Elements in the card body
-    //diese sollten nebeneinander stehen - row, mit jeweils einem col für die Elemente??
     const releaseYear: string = String(entry.releaseYear?? "Unbekannt");
     const ageRestriction: string = entry.ageRestriction === 0 ? "keine" : String(entry.ageRestriction);
     let releaseInfos = document.createElement("p");
@@ -135,6 +135,48 @@ function createCard(entry: MediaEntry, onDeleteFunc: (entry:MediaEntry) => void)
     let description = document.createElement("p");
     description.textContent = entry.description;
     cardBody.appendChild(description);
+
+    //Bewertung + Favoriten (mit den Mock daten)
+    const ratingRow = document.createElement("div");
+    ratingRow.classList.add("d-flex", "align-items-center", "gap-2", "mt-2")
+
+    const ratingInfo = document.createElement("span");
+    ratingInfo.classList.add("small", "text-muted");
+    const ratingSelect = document.createElement("select");
+    ratingSelect.classList.add("form-select", "form-select-sm", "w-auto");
+    addOptions(ratingSelect, [["", "Bewerten…"], ["1", "★"], ["2", "★★"], ["3", "★★★"],["4", "★★★★"], ["5", "★★★★★"]]);
+
+    const favButton = document.createElement("button");
+    favButton.type = "button";
+    favButton.classList.add("btn", "btn-sm", "btn-outline-warning", "ms-auto");
+    ratingRow.append(ratingInfo, ratingSelect, favButton);
+    cardBody.appendChild(ratingRow);
+    
+
+    //Ratings anzeige auffrischen
+    function refreshRating(): void {
+        getRatingSummary(entry.id).then(s=>{
+            ratingInfo.textContent = s.average === null ?
+            "noch keine Bewertung" :
+            `Ø ${s.average.toFixed(1)} ★ (${s.count})`;
+            ratingSelect.value = s.own?.toString() ?? "";
+        });
+    }
+    refreshRating();
+    getFavorites().then(favs => {
+        favButton.textContent = favs.includes(entry.id) ? "★ Favorit" : "☆ Favorit";
+    })
+
+    //Bedienung der rating and favorites
+    ratingSelect.addEventListener("change", ()=>{
+        if (ratingSelect.value === "") return;
+        rateMedia(entry.id, Number(ratingSelect.value)).then(refreshRating);
+    });
+    favButton.addEventListener("click", () => {
+        toggleFavorites(entry.id).then(isFav => {
+            favButton.textContent = isFav ? "★ Favorit" : "☆ Favorit";
+        });
+    });
     
     //card Footer
     let cardFooter = document.createElement("div");
