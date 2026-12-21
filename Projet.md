@@ -88,9 +88,14 @@ MediaListView
             - Funktion wird als Parameter an updateEntryList --> und an createCard weitergegeben
                 - in createCard wird dann als eventlistener an das deleteButton gehängt
                 - so wird es sichergestellt, dass die Funktion an der Stelle auch die entriesArray, und applyfilters Funktionen kennt
-                 
-            
 
+            
+    - update von Einträge
+        - neuer Eintrag / update braucht das gleiche Formular
+            - neu - createMediaEntry()
+            - update - updateMediaEntry()
+
+        
         
 
     
