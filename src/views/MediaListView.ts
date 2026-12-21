@@ -2,6 +2,7 @@ import { APIError, deleteMediaEntry, getAllMedia } from "../API/APIService.js";
 import { StateManager } from "../state/StateManager.js";
 import type { MediaEntry } from "../types.js";
 
+//filters interface für exportieren der Html Elemente für applyFilter()
 interface Filters{
     search: HTMLInputElement;
     type: HTMLSelectElement;
@@ -9,7 +10,7 @@ interface Filters{
 }
 
 //Hilfsfunktion zum addieren von Optionen in <select>
-function addOptions(select: HTMLSelectElement, options: [string, string][]): void {
+export function addOptions(select: HTMLSelectElement, options: [string, string][]): void {
     for (const [value, label] of options) {
         const option = document.createElement("option");
         option.value = value;
