@@ -1,4 +1,4 @@
-import { APIError, getAllMedia } from "../API/APIService.js";
+import { APIError, deleteMediaEntry, getAllMedia } from "../API/APIService.js";
 import { StateManager } from "../state/StateManager.js";
 import type { MediaEntry } from "../types.js";
 
@@ -55,8 +55,19 @@ export async function renderMedia(destinationElement: HTMLElement):Promise<void>
             emptyElement.textContent ="Keine Einträge gefunden";
             grid.replaceChildren(emptyElement);
         }else{
-            updateEntryList(result, grid);
+            updateEntryList(result, grid, handleDelete);
         }        
+    }
+
+    async function handleDelete(entry: MediaEntry): Promise<void>{
+        if(!confirm(`${entry.title} wirklich löschen?`)) return;
+        try{
+            await deleteMediaEntry(entry.id);
+            EntriesArray = EntriesArray.filter(e=>e.id !== entry.id);
+            applyFilters();
+        }catch(err){
+            if(err instanceof APIError) alert(err.message);
+        }
     }
         
     //auffrischen der Liste
@@ -64,7 +75,7 @@ export async function renderMedia(destinationElement: HTMLElement):Promise<void>
 
 }
 
-function createCard(entry: MediaEntry): HTMLElement{
+function createCard(entry: MediaEntry, onDeleteFunc: (entry:MediaEntry) => void): HTMLElement{
     //test card layout - card Element
     let card = document.createElement("div");
     card.classList.add("card", "text-start");
@@ -144,9 +155,7 @@ function createCard(entry: MediaEntry): HTMLElement{
     deleteButton.setAttribute("type", "button");
     deleteButton.classList.add("btn", "btn-danger", "btn-sm");
     deleteButton.innerHTML ="löschen";
-    deleteButton.addEventListener("click", ()=>{
-        alert("delete");
-    });
+    deleteButton.addEventListener("click", ()=>onDeleteFunc(entry));
     cardFooter.appendChild(deleteButton);
     
     //Karte in Column Element reingeben, damit es im Grid richtig
@@ -158,10 +167,10 @@ function createCard(entry: MediaEntry): HTMLElement{
     return col;
 }
 
-function updateEntryList(entries: MediaEntry[], grid:HTMLElement):void{
+function updateEntryList(entries: MediaEntry[], grid:HTMLElement, onDeleteFunc:(entry:MediaEntry) => void):void{
     grid.replaceChildren();
     entries.forEach(entry=>{
-        let newCard = createCard(entry);
+        let newCard = createCard(entry, onDeleteFunc);
         grid.appendChild(newCard);
     })
 }

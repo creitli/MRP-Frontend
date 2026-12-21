@@ -62,6 +62,35 @@ APIService Klasse:
             - wird beim erstellen und updaten von mediaentries benutzt
             
 Router - 
-    Für das Routing am Frontend
+    Für das Routing am Frontend - in main.ts wird router() aufgerufen
+        - entscheidet nach dem location hash welche view gerendert wird
+        - nicht eingeloggte users  können nur die publicRoutes laden.
+
+MediaListView
+    - renderMedia()
+        - die einträge werden auf Karten gerendert
+        - Datenbank wird einmal beim laden gelesen
+        - Sortierung efolgt über das frontend
+            - createUtilities - baut die utility Leiste auf
+            - liefert einen Interface - Filters zurück
+            - applyFilter kann diese Werte dann benutzen
+        - laden und anzeigen sind 2 getrennte Logik
+
+    - Löschen von Einträgen
+        -Lösch-Button für die Einträge wird in createCard() erstellt.
+        -Was beim clicken vom button passiert soll renderMedia kennen
+            - EntriesArray - gelöschte Eintrag muss raus    --> || CreateCard() hat kein Zugriff auf die Attribute
+            - applyfilters - liste neu Zeichnen             --> ||
+        - Funktion muss weitergereicht werden:
+            - in renderMedia steht die Logik selbst - handleDelete
+                - versucht eine löschauftrag an backend zu schicken
+                - filtert den gelöschten Entry aus dem Entries-array
+            - Funktion wird als Parameter an updateEntryList --> und an createCard weitergegeben
+                - in createCard wird dann als eventlistener an das deleteButton gehängt
+                - so wird es sichergestellt, dass die Funktion an der Stelle auch die entriesArray, und applyfilters Funktionen kennt
+                 
+            
+
+        
 
     
