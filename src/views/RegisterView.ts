@@ -7,6 +7,7 @@ export function renderRegister(destinationElement: HTMLElement): void{
         event.preventDefault();
         try{
             await registerUser(nameInput.value, passwordInput.value);
+            location.hash = "#/login";
         }
         catch(err){
             if(err instanceof APIError){
