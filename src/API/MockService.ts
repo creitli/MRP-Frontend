@@ -53,7 +53,7 @@ export async function toggleFavorites(mediaId:number): Promise <boolean> {
 
 export async function rateMedia(mediaId: number, stars: number): Promise<void>{
     if(stars < 1 || stars > 5){
-        throw new APIError(400, "sars muss 1-5 sein");
+        throw new APIError(400, "stars muss 1-5 sein");
     }
     const ratings = load<Rating[]>(RATINGS_KEY, []);
     const user = currentUser();
@@ -62,8 +62,9 @@ export async function rateMedia(mediaId: number, stars: number): Promise<void>{
         existing.stars = stars;
     }else{
         ratings.push({mediaId, username: user, stars});
-        save(RATINGS_KEY, ratings);
     }
+            save(RATINGS_KEY, ratings);
+
 }
 export async function getRatingSummary(mediaId: number): Promise<RatingSummary>{
     const ratings = load<Rating[]>(RATINGS_KEY, []).filter(r=>r.mediaId ===mediaId);
